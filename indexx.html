@@ -1,1245 +1,1259 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#08031A">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="format-detection" content="telephone=no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#08031A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="format-detection" content="telephone=no" />
 
     <title>KCW Ranking</title>
 
     <style>
-/* ===========================
+      /* ===========================
    Design Tokens
 =========================== */
 
-:root{
+      :root {
+        /* Backgrounds */
+        --color-poster-bg: #08031a;
+        --color-radial-1: #010020;
+        --color-radial-2: #09031d;
+        --color-radial-3: #0f0022;
 
-    /* Backgrounds */
-    --color-poster-bg:         #08031A;
-    --color-radial-1:          #010020;
-    --color-radial-2:          #09031d;
-    --color-radial-3:          #0F0022;
+        /* Text */
+        --color-white: #ffffff;
+        --color-text-muted: #b8b8d8;
 
-    /* Text */
-    --color-white:             #FFFFFF;
-    --color-text-muted:        #B8B8D8;
+        /* Brand Gradient */
+        --color-blue: #2f7bff;
+        --color-purple: #9850ff;
+        --gradient-brand: linear-gradient(
+          90deg,
+          var(--color-blue),
+          var(--color-purple)
+        );
 
-    /* Brand Gradient */
-    --color-blue:              #2F7BFF;
-    --color-purple:            #9850FF;
-    --gradient-brand:          linear-gradient(90deg, var(--color-blue), var(--color-purple));
+        /* CTA Gradient */
+        --color-cta-blue: #2b7dff;
+        --color-cta-purple: #9b44ff;
+        --gradient-cta: linear-gradient(
+          90deg,
+          var(--color-cta-blue),
+          var(--color-cta-purple)
+        );
 
-    /* CTA Gradient */
-    --color-cta-blue:          #2B7DFF;
-    --color-cta-purple:        #9B44FF;
-    --gradient-cta:            linear-gradient(90deg, var(--color-cta-blue), var(--color-cta-purple));
+        /* Accents */
+        --color-xp: #3d8cff;
+        --color-boss: #9b4bff;
+        --color-gold: #f7c84c;
+        --color-gold-alt: #ffc84a;
+        --color-rank-pill: #215cff;
+        --color-green: #39f29b;
+        --color-verified-bg: #102b26;
+        --color-verified-text: #52ffc4;
 
-    /* Accents */
-    --color-xp:                #3D8CFF;
-    --color-boss:               #9B4BFF;
-    --color-gold:               #F7C84C;
-    --color-gold-alt:           #FFC84A;
-    --color-rank-pill:          #215CFF;
-    --color-green:               #39F29B;
-    --color-verified-bg:         #102B26;
-    --color-verified-text:       #52FFC4;
+        /* Glass Surfaces */
+        --glass-bg-soft: rgba(255, 255, 255, 0.04);
+        --glass-bg-medium: rgba(255, 255, 255, 0.06);
+        --glass-bg-strong: rgba(255, 255, 255, 0.08);
+        --glass-border-soft: rgba(255, 255, 255, 0.08);
+        --glass-border-medium: rgba(255, 255, 255, 0.12);
 
-    /* Glass Surfaces */
-    --glass-bg-soft:            rgba(255,255,255,.04);
-    --glass-bg-medium:          rgba(255,255,255,.06);
-    --glass-bg-strong:          rgba(255,255,255,.08);
-    --glass-border-soft:        rgba(255,255,255,.08);
-    --glass-border-medium:      rgba(255,255,255,.12);
+        /* Motion */
+        --transition-fast: 0.25s ease;
+        --transition-medium: 0.3s ease;
+      }
 
-    /* Motion */
-    --transition-fast:          .25s ease;
-    --transition-medium:        .3s ease;
-}
-
-
-/* ===========================
+      /* ===========================
    Reset
 =========================== */
 
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
 
-html{
-    width: 100%;
-    height: 100%;
-    /* stops iOS Safari rubber-band scroll revealing background outside the poster */
-    overflow: hidden;
-    overscroll-behavior: none;
-    background: var(--color-poster-bg);
-}
+      html {
+        width: 100%;
+        height: 100%;
+        /* stops iOS Safari rubber-band scroll revealing background outside the poster */
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: var(--color-poster-bg);
+      }
 
-body{
-    width: 100%;
-    height: 100%;
-    /* fixed instead of relying only on overflow:hidden -- keeps the layout
+      body {
+        width: 100%;
+        height: 100%;
+        /* fixed instead of relying only on overflow:hidden -- keeps the layout
        locked in place even when the mobile browser chrome (address bar,
        toolbars) shows/hides and changes the viewport height mid-session */
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    overscroll-behavior: none;
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
 
-    font-family: 'Inter', sans-serif;
+        font-family: "Inter", sans-serif;
 
-    background: var(--color-poster-bg);
+        background: var(--color-poster-bg);
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
 
-
-/* ===========================
+      /* ===========================
    Poster Layout
 =========================== */
 
-.poster{
-    position: relative;
+      .poster {
+        position: relative;
 
-    width: 1080px;
-    height: 1436px;
-    flex-shrink: 0;
+        width: 1080px;
+        height: 1436px;
+        flex-shrink: 0;
 
-    overflow: hidden;
+        overflow: hidden;
 
-    background: radial-gradient(
-        circle at top,
-        var(--color-radial-1) 0%,
-        var(--color-radial-2) 45%,
-        var(--color-radial-3) 100%
-    );
+        background: radial-gradient(
+          circle at top,
+          var(--color-radial-1) 0%,
+          var(--color-radial-2) 45%,
+          var(--color-radial-3) 100%
+        );
 
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-    will-change: transform;
+        transform-origin: center center;
+        -webkit-transform-origin: center center;
+        will-change: transform;
 
-    /* Subtle fade-in on load */
-    animation: posterFadeIn .8s ease both;
-}
+        /* Subtle fade-in on load */
+        animation: posterFadeIn 0.8s ease both;
+      }
 
-main{
-    position: relative;
+      main {
+        position: relative;
 
-    width: 100%;
-    height: 100%;
-}
+        width: 100%;
+        height: 100%;
+      }
 
-
-/* ===========================
+      /* ===========================
    Header
 =========================== */
 
-.header{
-    position: absolute;
+      .header {
+        position: absolute;
 
-    top: 35px;              /* <-- Adjust Header Vertical Position */
-    left: 28px;
-    right: 28px;
+        top: 35px; /* <-- Adjust Header Vertical Position */
+        left: 28px;
+        right: 28px;
 
-    z-index: 99;
+        z-index: 99;
 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
 
-.logo{
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
 
-.logo img{
-    width: 75px;             /* <-- Adjust Logo Size */
-}
+      .logo img {
+        width: 75px; /* <-- Adjust Logo Size */
+      }
 
-.logo span{
-    color: var(--color-white);
+      .logo span {
+        color: var(--color-white);
 
-    font-size: 24px;
-    font-weight: 400;
-}
+        font-size: 24px;
+        font-weight: 400;
+      }
 
-.telegram-btn{
-    display: flex;
-    align-items: center;
-    gap: 12px;
+      .telegram-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
 
-    padding: 12px 17px;
+        padding: 12px 17px;
 
-    border-radius: 999px;
+        border-radius: 999px;
 
-    background: var(--glass-bg-medium);
-    border: 1px solid var(--glass-border-medium);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+        background: var(--glass-bg-medium);
+        border: 1px solid var(--glass-border-medium);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
 
-    text-decoration: none;
+        text-decoration: none;
 
-    transition: transform var(--transition-medium),
-                background var(--transition-medium),
-                box-shadow var(--transition-medium);
-}
+        transition:
+          transform var(--transition-medium),
+          background var(--transition-medium),
+          box-shadow var(--transition-medium);
+      }
 
-.telegram-btn img{
-    width: 50px;              /* <-- Adjust Icon Size */
-    height: 50px;
-}
+      .telegram-btn img {
+        width: 50px; /* <-- Adjust Icon Size */
+        height: 50px;
+      }
 
-.telegram-btn:hover{
-    transform: translateY(-2px);
+      .telegram-btn:hover {
+        transform: translateY(-2px);
 
-    background: rgba(255,255,255,.10);
-    box-shadow: 0 0 20px rgba(158,84,255,.233);
-}
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 20px rgba(158, 84, 255, 0.233);
+      }
 
-.telegram-text{
-    color: var(--color-white);
-    line-height: 1.2;
-}
+      .telegram-text {
+        color: var(--color-white);
+        line-height: 1.2;
+      }
 
-.telegram-text span{
-    font-size: 16px;
-    font-weight: 600;
-}
+      .telegram-text span {
+        font-size: 16px;
+        font-weight: 600;
+      }
 
-.telegram-text p{
-    margin-top: 2px;
+      .telegram-text p {
+        margin-top: 2px;
 
-    font-size: 16px;
-    opacity: .75;
-}
+        font-size: 16px;
+        opacity: 0.75;
+      }
 
-
-/* ===========================
+      /* ===========================
    Hero
 =========================== */
 
-.hero{
-    position: absolute;
+      .hero {
+        position: absolute;
 
-    top: 130px;               /* <-- Adjust up/down */
-    left: 50%;
-    transform: translateX(-50%);
+        top: 130px; /* <-- Adjust up/down */
+        left: 50%;
+        transform: translateX(-50%);
 
-    width: 900px;              /* <-- Prevent heading wrapping */
+        width: 900px; /* <-- Prevent heading wrapping */
 
-    z-index: 50;
+        z-index: 50;
 
-    text-align: center;
-}
+        text-align: center;
+      }
 
-.hero-line1{
-    white-space: nowrap;
+      .hero-line1 {
+        white-space: nowrap;
 
-    font-size: 57px;
-    font-weight: 900;
-    line-height: 1;
+        font-size: 57px;
+        font-weight: 900;
+        line-height: 1;
 
-    color: var(--color-white);
-}
+        color: var(--color-white);
+      }
 
-.hero-line2{
-    margin-top: 4px;
+      .hero-line2 {
+        margin-top: 4px;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
 
-    white-space: nowrap;
-}
+        white-space: nowrap;
+      }
 
-.hero-line2 span{
-    font-size: 55px;
-    font-weight: 900;
-    line-height: 1;
+      .hero-line2 span {
+        font-size: 55px;
+        font-weight: 900;
+        line-height: 1;
 
-    background: var(--gradient-brand);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
+        background: var(--gradient-brand);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
 
-.trophy-icon{
-    width: 60px;               /* <-- Adjust trophy size */
-    margin-top: 8px;
+      .trophy-icon {
+        width: 60px; /* <-- Adjust trophy size */
+        margin-top: 8px;
 
-    animation: trophyFloat 4s ease-in-out infinite;
-}
+        animation: trophyFloat 4s ease-in-out infinite;
+      }
 
-.hero-pill{
-    margin: 10px auto 0;
+      .hero-pill {
+        margin: 10px auto 0;
 
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
 
-    padding: 1px 20px;
+        padding: 1px 20px;
 
-    border-radius: 999px;
+        border-radius: 999px;
 
-    background: var(--glass-bg-strong);
-    border: 1px solid var(--glass-border-medium);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+        background: var(--glass-bg-strong);
+        border: 1px solid var(--glass-border-medium);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
 
-    color: var(--color-white);
+        color: var(--color-white);
 
-    font-size: 14px;
-    font-weight: 500;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
+        font-size: 14px;
+        font-weight: 500;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
 
-.hero-pill .xp{
-    color: var(--color-xp);
-}
+      .hero-pill .xp {
+        color: var(--color-xp);
+      }
 
-.hero-pill .boss{
-    color: var(--color-boss);
-}
+      .hero-pill .boss {
+        color: var(--color-boss);
+      }
 
-
-/* ===========================
+      /* ===========================
    Podium
 =========================== */
 
-.podium{
-    position: absolute;
+      .podium {
+        position: absolute;
 
-    top: 30%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, -50%);
 
-    width: 100%;
-    height: 100%;
+        width: 100%;
+        height: 100%;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
-}
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+      }
 
-.podium-image{
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 100%;
+      .podium-image {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
 
-    object-fit: contain;
+        object-fit: contain;
 
-    /* Gentle floating motion */
-    animation: float 5s ease-in-out infinite;
-}
+        /* Gentle floating motion */
+        animation: float 5s ease-in-out infinite;
+      }
 
-/* Podium Rank Cards */
+      /* Podium Rank Cards */
 
-.card{
-    position: absolute;
+      .card {
+        position: absolute;
 
-    z-index: 10;
+        z-index: 10;
 
-    text-align: center;
-    color: var(--color-white);
-}
+        text-align: center;
+        color: var(--color-white);
+      }
 
-.card h3{
-    margin-bottom: 10px;
+      .card h3 {
+        margin-bottom: 10px;
 
-    font-size: 20px;
-    font-weight: 400;
-}
+        font-size: 20px;
+        font-weight: 400;
+      }
 
-.card h2{
-    margin-bottom: 12px;
+      .card h2 {
+        margin-bottom: 12px;
 
-    font-size: 20px;
-    font-weight: 700;
-}
+        font-size: 20px;
+        font-weight: 700;
+      }
 
-.boss{
-    margin-bottom: 10px;
+      .boss {
+        margin-bottom: 10px;
 
-    color: var(--color-gold-alt);
+        color: var(--color-gold-alt);
 
-    font-size: 16px;
-    font-weight: 600;
-}
+        font-size: 16px;
+        font-weight: 600;
+      }
 
-.badge{
-    display: inline-block;
+      .badge {
+        display: inline-block;
 
-    padding: 6px 18px;
+        padding: 6px 18px;
 
-    border-radius: 999px;
+        border-radius: 999px;
 
-    background: #1E1638;
+        background: #1e1638;
 
-    font-size: 15px;
-}
+        font-size: 15px;
+      }
 
-.center-card{
-    top: 51.5%;                /* <-- Adjust Vertical Position */
-    left: 50%;
-    transform: translateX(-50%);
-}
+      .center-card {
+        top: 51.5%; /* <-- Adjust Vertical Position */
+        left: 50%;
+        transform: translateX(-50%);
+      }
 
-.left-card{
-    top: 55%;                  /* <-- Adjust Vertical Position */
-    left: 30%;                 /* <-- Adjust Horizontal Position */
-    transform: translateX(-50%);
-}
+      .left-card {
+        top: 55%; /* <-- Adjust Vertical Position */
+        left: 30%; /* <-- Adjust Horizontal Position */
+        transform: translateX(-50%);
+      }
 
-.right-card{
-    top: 55%;                  /* <-- Adjust Vertical Position */
-    left: 70%;                 /* <-- Adjust Horizontal Position */
-    transform: translateX(-50%);
-}
+      .right-card {
+        top: 55%; /* <-- Adjust Vertical Position */
+        left: 70%; /* <-- Adjust Horizontal Position */
+        transform: translateX(-50%);
+      }
 
-
-/* ===========================
+      /* ===========================
    Leaderboard
 =========================== */
 
-.leaderboard{
-    position: absolute;
+      .leaderboard {
+        position: absolute;
 
-    left: 50%;
-    bottom: 310px;              /* <-- Adjust Vertical Position */
-    transform: translateX(-50%);
+        left: 50%;
+        bottom: 310px; /* <-- Adjust Vertical Position */
+        transform: translateX(-50%);
 
-    width: 940px;               /* <-- Adjust Width */
+        width: 940px; /* <-- Adjust Width */
 
-    z-index: 100;
-}
+        z-index: 100;
+      }
 
-.leaderboard-title{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
+      .leaderboard-title {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
 
-    margin-bottom: 22px;        /* <-- Adjust Gap Below Title */
-}
+        margin-bottom: 22px; /* <-- Adjust Gap Below Title */
+      }
 
-.leaderboard-title h3{
-    color: var(--color-white);
+      .leaderboard-title h3 {
+        color: var(--color-white);
 
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: .5px;
-}
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
 
-.line{
-    width: 22px;
-    height: 2px;
+      .line {
+        width: 22px;
+        height: 2px;
 
-    background: var(--color-purple);
-}
+        background: var(--color-purple);
+      }
 
-table{
-    position: relative;
+      table {
+        position: relative;
 
-    width: 100%;
+        width: 100%;
 
-    border-collapse: separate;
-    border-spacing: 0;
+        border-collapse: separate;
+        border-spacing: 0;
 
-    overflow: hidden;
-    border-radius: 18px;
+        overflow: hidden;
+        border-radius: 18px;
 
-    background: var(--glass-bg-soft);
-    border: 1px solid var(--glass-border-soft);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-}
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border-soft);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+      }
 
-thead{
-    background: var(--glass-bg-soft);
-}
+      thead {
+        background: var(--glass-bg-soft);
+      }
 
-th{
-    padding: 18px;
+      th {
+        padding: 18px;
 
-    color: var(--color-text-muted);
+        color: var(--color-text-muted);
 
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-}
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+      }
 
-td{
-    padding: 16px;
+      td {
+        padding: 16px;
 
-    color: var(--color-white);
+        color: var(--color-white);
 
-    font-size: 15px;
-    text-align: center;
+        font-size: 15px;
+        text-align: center;
 
-    border-top: 1px solid rgba(255,255,255,.05);
-}
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+      }
 
-.user{
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
+      .user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
 
-.user img{
-    width: 30px;
-    height: 30px;
+      .user img {
+        width: 30px;
+        height: 30px;
 
-    border-radius: 50%;
-}
+        border-radius: 50%;
+      }
 
-.verified{
-    margin-left: 8px;
+      .verified {
+        margin-left: 8px;
 
-    padding: 2px 6px;
+        padding: 2px 6px;
 
-    border-radius: 999px;
+        border-radius: 999px;
 
-    background: var(--color-verified-bg);
-    color: var(--color-verified-text);
+        background: var(--color-verified-bg);
+        color: var(--color-verified-text);
 
-    font-size: 10px;
-}
+        font-size: 10px;
+      }
 
-.reward{
-    color: var(--color-gold);
-    font-weight: 600;
-}
+      .reward {
+        color: var(--color-gold);
+        font-weight: 600;
+      }
 
-.first{
-    background: rgba(255,187,0,.05);
-    outline: 1px solid rgba(255,184,0,.45);
+      .first {
+        background: rgba(255, 187, 0, 0.05);
+        outline: 1px solid rgba(255, 184, 0, 0.45);
 
-    /* Soft breathing glow for the top-ranked row */
-    animation: firstRowGlow 4s ease-in-out infinite;
-}
+        /* Soft breathing glow for the top-ranked row */
+        animation: firstRowGlow 4s ease-in-out infinite;
+      }
 
-.rank-pill{
-    display: inline-block;
+      .rank-pill {
+        display: inline-block;
 
-    min-width: 38px;
+        min-width: 38px;
 
-    padding: 5px 12px;
+        padding: 5px 12px;
 
-    border-radius: 999px;
+        border-radius: 999px;
 
-    background: var(--color-rank-pill);
+        background: var(--color-rank-pill);
 
-    font-weight: 700;
-}
+        font-weight: 700;
+      }
 
-tbody tr{
-    transition: background var(--transition-medium);
-}
+      tbody tr {
+        transition: background var(--transition-medium);
+      }
 
-tbody tr:hover{
-    background: rgba(255,255,255,.04);
-}
+      tbody tr:hover {
+        background: rgba(255, 255, 255, 0.04);
+      }
 
-
-/* ===========================
+      /* ===========================
    Feature Cards
 =========================== */
 
-.features{
-    position: absolute;
+      .features {
+        position: absolute;
 
-    left: 50%;
-    bottom: 150px;              /* <-- Adjust Vertical Position */
-    transform: translateX(-50%);
+        left: 50%;
+        bottom: 150px; /* <-- Adjust Vertical Position */
+        transform: translateX(-50%);
 
-    width: 940px;               /* <-- Matches leaderboard + CTA width */
+        width: 940px; /* <-- Matches leaderboard + CTA width */
 
-    z-index: 30;
+        z-index: 30;
 
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;                  /* <-- Adjust Spacing Between Cards */
-}
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px; /* <-- Adjust Spacing Between Cards */
+      }
 
-.feature{
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
+      .feature {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
 
-    padding: 18px 20px;         /* <-- Adjust Inner Breathing Room */
+        padding: 18px 20px; /* <-- Adjust Inner Breathing Room */
 
-    border-radius: 18px;
+        border-radius: 18px;
 
-    background: var(--glass-bg-soft);
-    border: 1px solid var(--glass-border-soft);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border-soft);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
 
-    transition: background var(--transition-medium),
-                transform var(--transition-medium);
-}
+        transition:
+          background var(--transition-medium),
+          transform var(--transition-medium);
+      }
 
-.feature:hover{
-    background: var(--glass-bg-medium);
-    transform: translateY(-2px);
-}
+      .feature:hover {
+        background: var(--glass-bg-medium);
+        transform: translateY(-2px);
+      }
 
-.feature-icon{
-    flex-shrink: 0;
+      .feature-icon {
+        flex-shrink: 0;
 
-    width: 46px;                /* <-- Adjust Icon Tile Size */
-    height: 46px;
+        width: 46px; /* <-- Adjust Icon Tile Size */
+        height: 46px;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
-    border-radius: 14px;
+        border-radius: 14px;
 
-    background: linear-gradient(
-        180deg,
-        rgba(152,80,255,.32),
-        rgba(47,123,255,.16)
-    );
-    border: 1px solid var(--glass-border-medium);
-    box-shadow: 0 0 18px rgba(152,80,255,.18);
+        background: linear-gradient(
+          180deg,
+          rgba(152, 80, 255, 0.32),
+          rgba(47, 123, 255, 0.16)
+        );
+        border: 1px solid var(--glass-border-medium);
+        box-shadow: 0 0 18px rgba(152, 80, 255, 0.18);
 
-    font-size: 21px;
-    line-height: 1;
-}
+        font-size: 21px;
+        line-height: 1;
+      }
 
-.feature-icon .xp-mark{
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: .5px;
+      .feature-icon .xp-mark {
+        font-size: 16px;
+        font-weight: 900;
+        letter-spacing: 0.5px;
 
-    background: var(--gradient-brand);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
+        background: var(--gradient-brand);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
 
-.feature-body h4{
-    margin-bottom: 9px;
+      .feature-body h4 {
+        margin-bottom: 9px;
 
-    color: var(--color-white);
+        color: var(--color-white);
 
-    font-size: 16px;
-    font-weight: 700;
-}
+        font-size: 16px;
+        font-weight: 700;
+      }
 
-.feature-body p{
-    color: var(--color-text-muted);
+      .feature-body p {
+        color: var(--color-text-muted);
 
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.6;
-}
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.6;
+      }
 
-.feature-list{
-    list-style: none;
+      .feature-list {
+        list-style: none;
 
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    justify-content: start;
-    gap: 4px 18px;              /* <-- Adjust Bullet Spacing */
-}
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: start;
+        gap: 4px 18px; /* <-- Adjust Bullet Spacing */
+      }
 
-.feature-list li{
-    position: relative;
+      .feature-list li {
+        position: relative;
 
-    padding-left: 12px;
+        padding-left: 12px;
 
-    color: var(--color-text-muted);
+        color: var(--color-text-muted);
 
-    font-size: 12.5px;
-    line-height: 1.55;
-    text-align: left;
-    white-space: nowrap;
-}
+        font-size: 12.5px;
+        line-height: 1.55;
+        text-align: left;
+        white-space: nowrap;
+      }
 
-.feature-list li::before{
-    content: "";
+      .feature-list li::before {
+        content: "";
 
-    position: absolute;
-    left: 0;
-    top: 8px;
+        position: absolute;
+        left: 0;
+        top: 8px;
 
-    width: 4px;
-    height: 4px;
+        width: 4px;
+        height: 4px;
 
-    border-radius: 50%;
+        border-radius: 50%;
 
-    background: var(--color-purple);
-}
+        background: var(--color-purple);
+      }
 
-
-/* ===========================
+      /* ===========================
    Bottom CTA
 =========================== */
 
-.bottom-cta{
-    position: absolute;
+      .bottom-cta {
+        position: absolute;
 
-    left: 50%;
-    bottom: 45px;                /* <-- Adjust Vertical Position */
-    transform: translateX(-50%);
+        left: 50%;
+        bottom: 45px; /* <-- Adjust Vertical Position */
+        transform: translateX(-50%);
 
-    width: 940px;
-    height: 72px;
+        width: 940px;
+        height: 72px;
 
-    padding: 0 18px;
+        padding: 0 18px;
 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
 
-    border-radius: 22px;
+        border-radius: 22px;
 
-    overflow: hidden;
+        overflow: hidden;
 
-    /* Glass Background */
-    background: linear-gradient(
-        180deg,
-        rgba(255,255,255,.07) 0%,
-        rgba(255,255,255,.02) 100%
-    );
-    border: 1px solid var(--glass-border-medium);
+        /* Glass Background */
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.07) 0%,
+          rgba(255, 255, 255, 0.02) 100%
+        );
+        border: 1px solid var(--glass-border-medium);
 
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
 
-    /* Outer Shadow */
-    box-shadow:
-        0 12px 30px rgba(0,0,0,.35),
-        0 0 25px rgba(110,60,255,.10);
-}
+        /* Outer Shadow */
+        box-shadow:
+          0 12px 30px rgba(0, 0, 0, 0.35),
+          0 0 25px rgba(110, 60, 255, 0.1);
+      }
 
-.bottom-cta::before{
-    content: "";
+      .bottom-cta::before {
+        content: "";
 
-    position: absolute;
-    inset: 0;
+        position: absolute;
+        inset: 0;
 
-    border-radius: inherit;
+        border-radius: inherit;
 
-    background: linear-gradient(
-        180deg,
-        rgba(255,255,255,.10),
-        rgba(255,255,255,0)
-    );
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(255, 255, 255, 0)
+        );
 
-    opacity: .45;
-    pointer-events: none;
-}
+        opacity: 0.45;
+        pointer-events: none;
+      }
 
-.bottom-cta::after{
-    content: "";
+      .bottom-cta::after {
+        content: "";
 
-    position: absolute;
-    left: 50%;
-    bottom: -45px;
-    transform: translateX(-50%);
+        position: absolute;
+        left: 50%;
+        bottom: -45px;
+        transform: translateX(-50%);
 
-    width: 75%;
-    height: 50px;
+        width: 75%;
+        height: 50px;
 
-    background: #7D4BFF;
-    filter: blur(45px);
+        background: #7d4bff;
+        filter: blur(45px);
 
-    opacity: .18;
-    z-index: -1;
-}
+        opacity: 0.18;
+        z-index: -1;
+      }
 
-.cta-left{
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
+      .cta-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
 
-.telegram-circle{
-    flex-shrink: 0;
+      .telegram-circle {
+        flex-shrink: 0;
 
-    width: 48px;                /* <-- Adjust Icon Circle Size */
-    height: 48px;
+        width: 48px; /* <-- Adjust Icon Circle Size */
+        height: 48px;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
-    border-radius: 50%;
+        border-radius: 50%;
 
-    background: linear-gradient(180deg, #3CB8FF, #238BFF);
-    box-shadow: 0 0 18px rgba(50,150,255,.35);
+        background: linear-gradient(180deg, #3cb8ff, #238bff);
+        box-shadow: 0 0 18px rgba(50, 150, 255, 0.35);
 
-    animation: telegramPulse 3s ease-in-out infinite;
-}
+        animation: telegramPulse 3s ease-in-out infinite;
+      }
 
-.telegram-circle img{
-    width: 35px;                /* <-- Adjust Telegram Icon Size */
+      .telegram-circle img {
+        width: 35px; /* <-- Adjust Telegram Icon Size */
 
-    user-select: none;
-    pointer-events: none;
-}
+        user-select: none;
+        pointer-events: none;
+      }
 
-.cta-left p{
-    color: var(--color-white);
+      .cta-left p {
+        color: var(--color-white);
 
-    font-size: 16px;             /* <-- Adjust Text Size */
-    font-weight: 700;
-    letter-spacing: .3px;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
+        font-size: 16px; /* <-- Adjust Text Size */
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
 
-.cta-left span{
-    color: var(--color-green);
-}
+      .cta-left span {
+        color: var(--color-green);
+      }
 
-.cta-button{
-    position: relative;
+      .cta-button {
+        position: relative;
 
-    width: 180px;                /* <-- Adjust Button Width */
-    height: 46px;
+        width: 180px; /* <-- Adjust Button Width */
+        height: 46px;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
-    border-radius: 14px;
+        border-radius: 14px;
 
-    background: var(--gradient-cta);
+        background: var(--gradient-cta);
 
-    color: var(--color-white);
+        color: var(--color-white);
 
-    font-size: 17px;
-    font-weight: 700;
+        font-size: 17px;
+        font-weight: 700;
 
-    text-decoration: none;
+        text-decoration: none;
 
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
+        transition:
+          transform var(--transition-fast),
+          box-shadow var(--transition-fast);
+      }
 
-.cta-button:hover{
-    transform: translateY(-2px);
-    box-shadow: 0 0 18px rgba(145,85,255,.45);
-}
+      .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 18px rgba(145, 85, 255, 0.45);
+      }
 
-/* Tiny glow pulse on the gradient CTA button */
-.cta-button::after{
-    content: "";
+      /* Tiny glow pulse on the gradient CTA button */
+      .cta-button::after {
+        content: "";
 
-    position: absolute;
-    inset: -4px;
+        position: absolute;
+        inset: -4px;
 
-    border-radius: inherit;
+        border-radius: inherit;
 
-    background: var(--gradient-cta);
-    filter: blur(10px);
+        background: var(--gradient-cta);
+        filter: blur(10px);
 
-    opacity: 0;
-    z-index: -1;
+        opacity: 0;
+        z-index: -1;
 
-    animation: ctaGlowPulse 3.5s ease-in-out infinite;
-}
+        animation: ctaGlowPulse 3.5s ease-in-out infinite;
+      }
 
-
-/* ===========================
+      /* ===========================
    Animations
 =========================== */
 
-@keyframes posterFadeIn{
-    from{ opacity: 0; }
-    to{ opacity: 1; }
-}
+      @keyframes posterFadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
 
-@keyframes float{
-    0%, 100%{ transform: translateY(0); }
-    50%{ transform: translateY(-3px); }
-}
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-3px);
+        }
+      }
 
-@keyframes trophyFloat{
-    0%, 100%{ transform: translateY(0); }
-    50%{ transform: translateY(-4px); }
-}
+      @keyframes trophyFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
 
-@keyframes telegramPulse{
-    0%, 100%{ transform: scale(1); }
-    50%{ transform: scale(1.06); }
-}
+      @keyframes telegramPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+      }
 
-@keyframes firstRowGlow{
-    0%, 100%{ outline-color: rgba(255,184,0,.45); }
-    50%{ outline-color: rgba(255,184,0,.75); }
-}
+      @keyframes firstRowGlow {
+        0%,
+        100% {
+          outline-color: rgba(255, 184, 0, 0.45);
+        }
+        50% {
+          outline-color: rgba(255, 184, 0, 0.75);
+        }
+      }
 
-@keyframes ctaGlowPulse{
-    0%, 100%{ opacity: 0; }
-    50%{ opacity: .35; }
-}
+      @keyframes ctaGlowPulse {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        50% {
+          opacity: 0.35;
+        }
+      }
 
-/* Respect users who've asked their OS to reduce motion --
+      /* Respect users who've asked their OS to reduce motion --
    design stays identical, just the constant looping animations pause */
-@media (prefers-reduced-motion: reduce){
-    .poster,
-    .podium-image,
-    .trophy-icon,
-    .telegram-circle,
-    .first,
-    .cta-button::after{
-        animation: none !important;
-    }
+      @media (prefers-reduced-motion: reduce) {
+        .poster,
+        .podium-image,
+        .trophy-icon,
+        .telegram-circle,
+        .first,
+        .cta-button::after {
+          animation: none !important;
+        }
 
-    .feature{
-        transition: none !important;
-    }
-}
-
-</style>
+        .feature {
+          transition: none !important;
+        }
+      }
+    </style>
 
     <!-- Google Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-</head>
-<body>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
     <div class="poster">
-
-        <!-- ===========================
+      <!-- ===========================
              Header
         =========================== -->
-        <header class="header">
+      <header class="header">
+        <div class="logo">
+          <img src="logo.svg" alt="KCW Pay" />
+          <span>KCW Pay</span>
+        </div>
 
-            <div class="logo">
-                <img src="images/logo.svg" alt="KCW Pay">
-                <span>KCW Pay</span>
-            </div>
+        <a href="#" class="telegram-btn">
+          <img src="tg.svg" alt="Telegram" />
+          <div class="telegram-text">
+            <span>Official Telegram</span>
+            <p>t.me/kcwpay</p>
+          </div>
+        </a>
+      </header>
 
-            <a href="#" class="telegram-btn">
-                <img src="images/tg.svg" alt="Telegram">
-                <div class="telegram-text">
-                    <span>Official Telegram</span>
-                    <p>t.me/kcwpay</p>
-                </div>
-            </a>
-
-        </header>
-
-        <!-- ===========================
+      <!-- ===========================
              Hero
         =========================== -->
-        <section class="hero">
+      <section class="hero">
+        <div class="hero-line1">CLIMB THE RANKS</div>
 
-            <div class="hero-line1">
-                CLIMB THE RANKS
-            </div>
+        <div class="hero-line2">
+          <span>EARN REWARDS.</span>
+          <img src="trphy.svg" class="trophy-icon" alt="" />
+        </div>
 
-            <div class="hero-line2">
-                <span>EARN REWARDS.</span>
-                <img src="images/trphy.svg" class="trophy-icon" alt="">
-            </div>
+        <div class="hero-pill">
+          COMPETE. EARN <span class="xp">XP.</span> WIN
+          <span class="boss" style="font-size: 20px; margin-top: 11px"
+            >BOSS</span
+          >
+          REWARDS!
+        </div>
+      </section>
 
-            <div class="hero-pill">
-                COMPETE. EARN <span class="xp">XP.</span>
-                WIN <span class="boss" style="font-size: 20px; margin-top: 11px;">BOSS</span> REWARDS!
-            </div>
-
-        </section>
-
-        <!-- ===========================
+      <!-- ===========================
              Podium / Top Rankings
         =========================== -->
-        <main>
+      <main>
+        <section class="podium">
+          <img src="Group 1063.png" alt="" class="podium-image" />
 
-            <section class="podium">
+          <!-- Center Card -->
+          <div class="card center-card">
+            <h3>CryptoKing</h3>
+            <h2>125,430 XP</h2>
+            <p class="boss">💰 550 BOSS</p>
+            <span class="badge">Legendary</span>
+          </div>
 
-                <img src="Group 1063.png" alt="" class="podium-image">
-                <img src="images/Group 1063.png" alt="" class="podium-image">
+          <!-- Left Card -->
+          <div class="card left-card">
+            <h3>ChainMaster</h3>
+            <h2>98,765 XP</h2>
+            <p class="boss">💰 250 BOSS</p>
+          </div>
 
-                <!-- Center Card -->
-                <div class="card center-card">
-                    <h3>CryptoKing</h3>
-                    <h2>125,430 XP</h2>
-                    <p class="boss">💰 550 BOSS</p>
-                    <span class="badge">Legendary</span>
-                </div>
+          <!-- Right Card -->
+          <div class="card right-card">
+            <h3>BlockNinja</h3>
+            <h2>76,540 XP</h2>
+            <p class="boss">💰 150 BOSS</p>
+          </div>
+        </section>
+      </main>
 
-                <!-- Left Card -->
-                <div class="card left-card">
-                    <h3>ChainMaster</h3>
-                    <h2>98,765 XP</h2>
-                    <p class="boss">💰 250 BOSS</p>
-                </div>
-
-                <!-- Right Card -->
-                <div class="card right-card">
-                    <h3>BlockNinja</h3>
-                    <h2>76,540 XP</h2>
-                    <p class="boss">💰 150 BOSS</p>
-                </div>
-
-            </section>
-
-        </main>
-
-        <!-- ===========================
+      <!-- ===========================
              Leaderboard
         =========================== -->
-        <section class="leaderboard">
+      <section class="leaderboard">
+        <div class="leaderboard-title">
+          <span class="line"></span>
+          <h3>TOP COMMUNITY RANKINGS</h3>
+          <span class="line"></span>
+        </div>
 
-            <div class="leaderboard-title">
-                <span class="line"></span>
-                <h3>TOP COMMUNITY RANKINGS</h3>
-                <span class="line"></span>
-            </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>User</th>
+              <th>XP Earned</th>
+              <th>Transactions</th>
+              <th>Reward</th>
+              <th>Badge</th>
+            </tr>
+          </thead>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>User</th>
-                        <th>XP Earned</th>
-                        <th>Transactions</th>
-                        <th>Reward</th>
-                        <th>Badge</th>
-                    </tr>
-                </thead>
+          <tbody>
+            <tr class="first">
+              <td>🥇</td>
+              <td class="user">
+                <img src="1 (3).png" alt="" />
+                CryptoKing
+                <span class="verified">Verified User</span>
+              </td>
+              <td>125,430</td>
+              <td>342</td>
+              <td class="reward">💰 550 BOSS</td>
+              <td>👑</td>
+            </tr>
 
-                <tbody>
+            <tr>
+              <td>🥈</td>
+              <td class="user">
+                <img src="2 (2).png" alt="" />
+                ChainMaster
+                <span class="verified">Verified User</span>
+              </td>
+              <td>98,765</td>
+              <td>298</td>
+              <td class="reward">💰 250 BOSS</td>
+              <td>💎</td>
+            </tr>
 
-                    <tr class="first">
-                        <td>🥇</td>
-                        <td class="user">
-                            <img src="images/1 (3).png" alt="">
-                            CryptoKing
-                            <span class="verified">Verified User</span>
-                        </td>
-                        <td>125,430</td>
-                        <td>342</td>
-                        <td class="reward">💰 550 BOSS</td>
-                        <td>👑</td>
-                    </tr>
+            <tr>
+              <td>🥉</td>
+              <td class="user">
+                <img src="3 (2).png" alt="" />
+                BlockNinja
+                <span class="verified">Verified User</span>
+              </td>
+              <td>76,540</td>
+              <td>210</td>
+              <td class="reward">💰 150 BOSS</td>
+              <td>🔷</td>
+            </tr>
 
-                    <tr>
-                        <td>🥈</td>
-                        <td class="user">
-                            <img src="images/2 (2).png" alt="">
-                            ChainMaster
-                            <span class="verified">Verified User</span>
-                        </td>
-                        <td>98,765</td>
-                        <td>298</td>
-                        <td class="reward">💰 250 BOSS</td>
-                        <td>💎</td>
-                    </tr>
+            <tr>
+              <td>4</td>
+              <td class="user">
+                <img src="4 (2).png" alt="" />
+                DeFiWizard
+                <span class="verified">Verified User</span>
+              </td>
+              <td>65,320</td>
+              <td>185</td>
+              <td class="reward">💰 100 BOSS</td>
+              <td>🛡️</td>
+            </tr>
 
-                    <tr>
-                        <td>🥉</td>
-                        <td class="user">
-                            <img src="images/3 (2).png" alt="">
-                            BlockNinja
-                            <span class="verified">Verified User</span>
-                        </td>
-                        <td>76,540</td>
-                        <td>210</td>
-                        <td class="reward">💰 150 BOSS</td>
-                        <td>🔷</td>
-                    </tr>
+            <tr class="you">
+              <td><span class="rank-pill">87</span></td>
+              <td class="user">
+                <img src="5 (2).png" alt="" />
+                You
+              </td>
+              <td>5,620</td>
+              <td>28</td>
+              <td>—</td>
+              <td>⭐</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
 
-                    <tr>
-                        <td>4</td>
-                        <td class="user">
-                            <img src="images/4 (2).png" alt="">
-                            DeFiWizard
-                            <span class="verified">Verified User</span>
-                        </td>
-                        <td>65,320</td>
-                        <td>185</td>
-                        <td class="reward">💰 100 BOSS</td>
-                        <td>🛡️</td>
-                    </tr>
-
-                    <tr class="you">
-                        <td><span class="rank-pill">87</span></td>
-                        <td class="user">
-                            <img src="images/5 (2).png" alt="">
-                            You
-                        </td>
-                        <td>5,620</td>
-                        <td>28</td>
-                        <td>—</td>
-                        <td>⭐</td>
-                    </tr>
-
-                </tbody>
-            </table>
-
-        </section>
-
-        <!-- ===========================
+      <!-- ===========================
              Feature Cards
         =========================== -->
-        <section class="features">
+      <section class="features">
+        <div class="feature">
+          <div class="feature-icon"><span class="xp-mark">XP</span></div>
+          <div class="feature-body">
+            <h4>Earn XP By</h4>
+            <ul class="feature-list">
+              <li>Send USDT</li>
+              <li>Swap Tokens</li>
+              <li>Invite Friends</li>
+              <li>Daily Login</li>
+              <li>Complete KYC</li>
+            </ul>
+          </div>
+        </div>
 
-            <div class="feature">
-                <div class="feature-icon"><span class="xp-mark">XP</span></div>
-                <div class="feature-body">
-                    <h4>Earn XP By</h4>
-                    <ul class="feature-list">
-                        <li>Send USDT</li>
-                        <li>Swap Tokens</li>
-                        <li>Invite Friends</li>
-                        <li>Daily Login</li>
-                        <li>Complete KYC</li>
-                    </ul>
-                </div>
-            </div>
+        <div class="feature">
+          <div class="feature-icon">🎁</div>
+          <div class="feature-body">
+            <h4>Climb the Ranks</h4>
+            <p>The more you use KCW Pay,<br />the higher your rank!</p>
+          </div>
+        </div>
 
-            <div class="feature">
-                <div class="feature-icon">🎁</div>
-                <div class="feature-body">
-                    <h4>Climb the Ranks</h4>
-                    <p>The more you use KCW Pay,<br>the higher your rank!</p>
-                </div>
-            </div>
+        <div class="feature">
+          <div class="feature-icon">💰</div>
+          <div class="feature-body">
+            <h4>Win BOSS Rewards</h4>
+            <p>Top users win amazing BOSS<br />every week!</p>
+          </div>
+        </div>
+      </section>
 
-            <div class="feature">
-                <div class="feature-icon">💰</div>
-                <div class="feature-body">
-                    <h4>Win BOSS Rewards</h4>
-                    <p>Top users win amazing BOSS<br>every week!</p>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- ===========================
+      <!-- ===========================
              Bottom CTA
         =========================== -->
-        <section class="bottom-cta">
+      <section class="bottom-cta">
+        <div class="cta-left">
+          <div class="telegram-circle">
+            <img src="tg.svg" alt="Telegram" />
+          </div>
+          <p>JOIN OUR TELEGRAM COMMUNITY & START <span>EARNING</span> NOW</p>
+        </div>
 
-            <div class="cta-left">
-                <div class="telegram-circle">
-                    <img src="images/tg.svg" alt="Telegram">
-                </div>
-                <p>
-                    JOIN OUR TELEGRAM COMMUNITY &
-                    START <span>EARNING</span> NOW
-                </p>
-            </div>
-
-            <a href="#" class="cta-button">
-                t.me/kcwpay
-            </a>
-
-        </section>
-
+        <a href="#" class="cta-button"> t.me/kcwpay </a>
+      </section>
     </div>
 
     <script>
-// ===========================
-// Poster Responsive Scaling
-// ===========================
-// Scales the fixed 1080x1436 poster to fit the viewport
-// while preserving its aspect ratio -- hardened for cross-device use.
+      // ===========================
+      // Poster Responsive Scaling
+      // ===========================
+      // Scales the fixed 1080x1436 poster to fit the viewport
+      // while preserving its aspect ratio -- hardened for cross-device use.
 
-(function () {
+      (function () {
+        var poster = document.querySelector(".poster");
 
-    var poster = document.querySelector(".poster");
+        var POSTER_WIDTH = 1080;
+        var POSTER_HEIGHT = 1436;
 
-    var POSTER_WIDTH = 1080;
-    var POSTER_HEIGHT = 1436;
+        var rafId = null;
 
-    var rafId = null;
-
-    // Prefer the visualViewport API where available: on mobile browsers
-    // (especially iOS Safari) it reports the real visible area and stays
-    // stable while the address bar/keyboard shows or hides, avoiding the
-    // "jump/flicker" that window.innerWidth/innerHeight can cause.
-    function getViewportSize(){
-        if (window.visualViewport){
+        // Prefer the visualViewport API where available: on mobile browsers
+        // (especially iOS Safari) it reports the real visible area and stays
+        // stable while the address bar/keyboard shows or hides, avoiding the
+        // "jump/flicker" that window.innerWidth/innerHeight can cause.
+        function getViewportSize() {
+          if (window.visualViewport) {
             return {
-                width: window.visualViewport.width,
-                height: window.visualViewport.height
+              width: window.visualViewport.width,
+              height: window.visualViewport.height,
             };
-        }
-        return {
+          }
+          return {
             width: window.innerWidth,
-            height: window.innerHeight
-        };
-    }
-
-    function applyScale(){
-
-        var size = getViewportSize();
-
-        if (!size.width || !size.height){
-            return;
+            height: window.innerHeight,
+          };
         }
 
-        var scale = Math.min(
+        function applyScale() {
+          var size = getViewportSize();
+
+          if (!size.width || !size.height) {
+            return;
+          }
+
+          var scale = Math.min(
             size.width / POSTER_WIDTH,
-            size.height / POSTER_HEIGHT
-        );
+            size.height / POSTER_HEIGHT,
+          );
 
-        // Guard against 0 / NaN / Infinity on odd viewport states
-        if (!isFinite(scale) || scale <= 0){
+          // Guard against 0 / NaN / Infinity on odd viewport states
+          if (!isFinite(scale) || scale <= 0) {
             return;
+          }
+
+          poster.style.transform = "scale(" + scale + ")";
         }
 
-        poster.style.transform = "scale(" + scale + ")";
-    }
-
-    // Batch rapid-fire resize/scroll events into a single frame so the
-    // poster doesn't visibly stutter while it rescales.
-    function scheduleScale(){
-        if (rafId !== null){
+        // Batch rapid-fire resize/scroll events into a single frame so the
+        // poster doesn't visibly stutter while it rescales.
+        function scheduleScale() {
+          if (rafId !== null) {
             cancelAnimationFrame(rafId);
-        }
-        rafId = requestAnimationFrame(function(){
+          }
+          rafId = requestAnimationFrame(function () {
             rafId = null;
             applyScale();
+          });
+        }
+
+        applyScale();
+
+        window.addEventListener("resize", scheduleScale, { passive: true });
+        window.addEventListener("orientationchange", scheduleScale, {
+          passive: true,
         });
-    }
 
-    applyScale();
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", scheduleScale, {
+            passive: true,
+          });
+          window.visualViewport.addEventListener("scroll", scheduleScale, {
+            passive: true,
+          });
+        }
 
-    window.addEventListener("resize", scheduleScale, { passive: true });
-    window.addEventListener("orientationchange", scheduleScale, { passive: true });
-
-    if (window.visualViewport){
-        window.visualViewport.addEventListener("resize", scheduleScale, { passive: true });
-        window.visualViewport.addEventListener("scroll", scheduleScale, { passive: true });
-    }
-
-    // Re-check once web fonts finish loading, since font metrics can
-    // very slightly shift box sizes right after the initial paint.
-    if (document.fonts && document.fonts.ready){
-        document.fonts.ready.then(scheduleScale).catch(function(){});
-    }
-
-})();
-
-</script>
-
-</body>
+        // Re-check once web fonts finish loading, since font metrics can
+        // very slightly shift box sizes right after the initial paint.
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(scheduleScale).catch(function () {});
+        }
+      })();
+    </script>
+  </body>
 </html>
